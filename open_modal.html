@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script type="text/javascript" src="js/twilio.min.js"></script>
+  <script type="text/javascript" src="js/jquery.min.js"></script>
+  <script type="text/javascript" src="js/moment.min.js"></script>
+  <script type="text/javascript" src="js/twilio-sync.min.js"></script>
+  <title></title>
+  <style type="text/css">
+    #call_icon{
+      width: 47px;
+      float: left;
+      left: 25%;
+      position: absolute;
+      cursor: pointer;
+    }
+    #message_icon{
+      width: 65px;
+      right: 25%;
+      position: absolute;
+      cursor: pointer;
+    }
+    #user_add,#user_askadd{
+      font-size: initial;
+      text-align: center;
+    }
+    #save_msg_extentemplate{
+      width: 25px;
+      cursor: pointer;
+    }
+    #modal_send_messg_extention{
+      width: 30px;
+      cursor: pointer;
+    }
+    .twilio_dialer_dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #f1f1f1;
+        min-width: 100px;
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+        z-index: 1;
+        position: absolute;
+        height: 339px;
+        overflow: auto;
+        width: 250px;
+        text-align: left;
+    }
+    .option{
+      padding: 5px 15px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .twilio_dialer_dropdown-content div {
+        color: black;
+        padding: 6px 16px;
+        text-decoration: none;
+        display: block;
+    }
+      #message_content {
+      -moz-appearance: textfield-multiline;
+      -webkit-appearance: textarea;
+      font: medium -moz-fixed;
+      font: -webkit-small-control;
+      height: 200px;
+      overflow: auto;
+      resize: both;
+      color:black;
+    }
+    #podio_message_content {
+      height: 255px;
+      overflow: auto;
+      padding: 10px;
+      resize: both;
+      /*width: 585px;*/
+      color:black;
+      padding-right: 40px;
+    }
+    #Podio_message_area{
+          width: 90%;
+          position: absolute;
+    }
+    #append_text{
+      color: #D4D3D3;
+    }
+    .option div:hover{background-color: #EDEDED;}
+    .twilio_dialer_dropdown div:hover {background-color: #ddd;}
+
+    .show {display: block;}
+    .ext_modal{
+        display: none; /* Hidden by default */
+        position: fixed; /* Stay in place */
+        z-index: 1005; /* Sit on top */
+        padding-top: 100px; /* Location of the box */
+        left: 0;
+        top: 0;
+        width: 100%; /* Full width */
+        height: 100%; /* Full height */
+        overflow: auto; /* Enable scroll if needed */
+        background-color: rgb(0,0,0); /* Fallback color */
+        background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+    }
+
+    /* Modal Content */
+    ._modal-content {
+        background-color: #fefefe;
+        margin: auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+    }
+
+    /* The Close Button */
+    ._close {
+        color: #C4C9CB;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    ._close:hover,
+    ._close:focus {
+        color: #000;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    #modal_import_template{
+      /*position: absolute;*/
+      /*top: -211px;*/
+      width: 25px;
+      /*left: 540px;*/
+      cursor: pointer;
+      min-width: 25px;
+    }
+    #save_template{
+          bottom: 44px;
+          position: absolute;
+          right: 4px;
+    }
+    #send_message{
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+    }
+    .twilio_dialer_dropdown{
+      position: absolute;
+    top: 4px;
+    right: 4px;
+    }
+    #Podio_save_template{
+          position: absolute;
+    bottom: 44px;
+    right: 6px;
+    }
+    #Podio_send_message{
+          position: absolute;
+    bottom: 8px;
+    right: 5px;
+    }
+  </style>
+</head>
+<body>
+<div id="myModal" class="ext_modal" >
+  <!-- <div class="modal-dialog  modal-lg"> -->
+
+    <!-- Modal content-->
+    <div class="_modal-content"   style="width: 50%;
+    
+    /* align-self: center; */
+    position: absolute;
+    left: 25%;    height: 350px">
+    <span class="_close">&times;</span>
+      <!-- <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button> -->
+        <h4 class="highlighted_text" id="user_add"></h4>
+      <!-- </div> -->
+      <!-- <div class="modal-body"> -->
+        <!-- <label id="user_add" ></label> -->
+      
+        <div id = "Message_area" style=" position: relative; width:90%;left:5%;border: 1px solid gray;">
+          <div id="message_content" contenteditable="true" placeholder="Enter some text" style="    background-color: #FFFFFF;width:92%;
+          "><span id="append_text"></span></div>
+        <div id="save_template" title="Save new template"></div>
+        <div id ="send_message" title="Send Message"></div>
+        <div class="twilio_dialer_dropdown" style="position: absolute;">
+            <div class = "twilio_dialer_dropbtn" id="import_templates" title="Import templates"></div>
+              <div id="twilio_dialer_Dropdown" class="twilio_dialer_dropdown-content" style="max-height: 270px;">
+                
+              </div>
+          </div></div>
+        <div id="Podio_message_area"><textarea id="podio_message_content"></textarea>
+          <div id="Podio_save_template" title="Save new template"></div>
+        <div id ="Podio_send_message" title="Send Message"></div>
+        <div class="twilio_dialer_dropdown" style="position: absolute;">
+            <div class = "twilio_dialer_dropbtn" id="Podio_import_templates" title="Import templates"></div>
+              <div id="Podio_twilio_dialer_Dropdown" class="twilio_dialer_dropdown-content" style="max-height: 270px;">
+                
+              </div>
+          </div>
+        </div>
+        
+    <!-- <img name="save_msg" id="save_msg" class="msg_save_button" width="20%" height="20%"> -->
+      <!-- </div> -->
+      <!-- <div class="modal-footer"> -->
+        
+    </div>
+</div>
+<div id="askModal" class="ext_modal">
+    <div class="_modal-content" style=" width: 30%; position: absolute; left: 30%; height: 180px;">
+        <span class="_close">&times;</span>
+        <h4  id="user_askadd" class="highlighted_text"></h4>
+          <div class ="row" style="text-align: center; height: 40px;">
+            <div id="bottom_button_call" title="call">
+            </div>
+            <div id="bottom_button_message" title="SMS">
+            </div>
+          </div>
+</div>
+</div>
+</body>
+<script type="text/javascript">
+  console.log("Twilio123",Twilio.Device);
+</script>
+</html>
